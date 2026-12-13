@@ -245,6 +245,9 @@ $('f').addEventListener('submit',async e=>{
 /* ---------- guardar archivos (Excel y respaldo) ---------- */
 let pendingFile=null;
 async function saveFile(file){
+  // Dentro de la app de iPhone (Xcode): la app abre su hoja de compartir.
+  const nativo=window.webkit?.messageHandlers?.guardar;
+  if(nativo){nativo.postMessage({name:file.name,type:file.type,b64:await blobToB64(file)});return true}
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:file.name});return true}
     catch(err){if(err?.name==='AbortError')return true;if(err?.name!=='NotAllowedError')throw err;
