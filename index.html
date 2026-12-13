@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis cuentas</title>
+<meta name="description" content="Registro de ingresos y gastos personales y de caja chica de obra. Funciona sin internet; los datos se guardan solo en este teléfono.">
+<meta name="theme-color" content="#6a4cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mis cuentas">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(vendor/nunito-latin-wght-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#e3f1e8,#0f0e14);--card:light-dark(#fff,#1b1a22);--ink:light-dark(#1d1b29,#f3f2f8);--mut:light-dark(#7d7a8c,#a19eb0);--line:light-dark(#eeecf4,#2b2935);--soft:light-dark(#f6f5fb,#25232e);--a1:#6a4cff;--a2:#9b7bff;--red:light-dark(#f0435b,#ff6b80);--grn:light-dark(#14a37f,#4fd9b0);--amb:light-dark(#c77700,#ffb347)}
+body[data-c=caja]{--a1:#ff5a3c;--a2:#ff9a5c}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,-apple-system,system-ui,sans-serif;margin:0;overflow-x:clip}
+body.lock{overflow:hidden}
+[hidden]{display:none!important}
+img{max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:520px;margin:0 auto;padding-top:calc(clamp(14px,3vw,28px) + env(safe-area-inset-top,0px));padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hi small{display:block;color:var(--mut);font-size:14px;font-weight:600}
+h1{font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin:0}
+.mes{display:flex;align-items:center;background:var(--card);border-radius:999px;padding:4px;box-shadow:0 1px 2px rgba(20,10,60,.06)}
+.mes b{font-weight:800;font-size:14px;min-width:5.2em;text-align:center;white-space:nowrap}
+.ib{width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);font-size:18px;font-weight:800;display:grid;place-items:center}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:16px;background:var(--card);padding:5px;border-radius:18px;box-shadow:0 1px 2px rgba(20,10,60,.06)}
+.tabs button{border:0;background:none;height:42px;font-weight:800;font-size:15px;color:var(--mut);border-radius:14px;transition:background .25s,color .25s}
+.tabs button[aria-selected=true]{color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 6px 14px color-mix(in srgb,var(--a1) 35%,transparent)}
+.hero{margin-top:16px;background:linear-gradient(140deg,var(--a1),var(--a2));color:#fff;border-radius:28px;padding:22px 20px 18px;position:relative;overflow:hidden;box-shadow:0 16px 34px color-mix(in srgb,var(--a1) 30%,transparent)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.hero::before{width:200px;height:200px;right:-60px;top:-80px}
+.hero::after{width:110px;height:110px;right:60px;bottom:-60px;background:rgba(255,255,255,.08)}
+.hero>*{position:relative}
+.hero .lbl{color:rgba(255,255,255,.88);font-size:14px;font-weight:700;margin:0}
+.saldo{font-size:clamp(40px,11vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.05;margin:4px 0 16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.kpis>div{background:rgba(255,255,255,.18);border-radius:16px;padding:9px 12px;font-size:12px;font-weight:700;color:rgba(255,255,255,.9);display:flex;gap:8px;align-items:center}
+.kpis .ar{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center}
+.kpis .ar svg{width:14px;height:14px}
+.kpis strong{display:block;font-size:15px;color:#fff;font-weight:900;white-space:nowrap}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 1px 2px rgba(20,10,60,.04),0 8px 24px rgba(20,10,60,.05)}
+h2{font-size:18px;font-weight:900;margin:0 0 12px;letter-spacing:-.01em}
+.spend{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center}
+.donut{position:relative;width:132px;height:132px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut .ctr small{font-size:11px;color:var(--mut);font-weight:700}
+.donut .ctr b{font-size:16px;font-weight:900;white-space:nowrap}
+.legend{display:grid;gap:8px}
+.lg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:700}
+.lg small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,var(--card));color:var(--c)}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lg .ic{width:30px;height:30px;border-radius:10px}
+.lg .ic svg{width:16px;height:16px}
+.empty{color:var(--mut);font-size:15px;font-weight:600;text-align:center;padding:18px 10px}
+.pendbox{background:light-dark(#fff6e6,#2a2010);border:1px solid light-dark(#ffd99a,#5a4215)}
+.pendbox h2{color:var(--amb)}
+.pend{color:var(--amb);font-weight:800}
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.listhead h2{margin:0}
+.sm{height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--soft);font-size:13px;font-weight:800}
+.day{font-size:13px;font-weight:800;color:var(--mut);padding:14px 0 6px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) max-content;gap:2px 12px;padding:8px 0;align-items:center}
+.row .ic{grid-row:span 2}
+.row .d{font-weight:800;overflow-wrap:anywhere;line-height:1.25}
+.row .m{font-weight:900;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.row .s{font-size:12.5px;color:var(--mut);font-weight:600;grid-column:2}
+.row .s a{color:var(--mut)}
+.row .a{grid-column:3;display:flex;gap:2px;justify-content:end}
+.row .a button{border:0;background:none;font-size:12.5px;font-weight:700;color:var(--mut);padding:4px 5px}
+.row .a button.del{color:var(--red)}
+.row .a button.ok{color:#fff;background:var(--amb);border-radius:999px;padding:5px 10px}
+.hint{font-size:13px;color:var(--mut);text-align:center;margin:18px 8px 0}
+.bk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bk2 .sm{height:44px;font-size:14px}
+.tiny{font-size:12.5px;color:var(--mut);font-weight:600;margin:10px 2px 0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px max(12px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.bar{max-width:520px;margin:0 auto;display:flex;gap:8px;align-items:center;background:var(--card);border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(20,10,60,.14)}
+.bar input{flex:1;min-width:60px;border:0;background:none;height:44px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);padding:0 6px;outline:none}
+.cb{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--soft);color:var(--ink);cursor:pointer}
+.cb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cb.pri{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.msg{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;padding:10px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin:0;text-align:center}
+.msg:empty{display:none}
+.ready{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;height:50px;padding:0 22px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:900;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);white-space:nowrap}
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,10,40,.45)}
+.sheet form{width:100%;max-width:520px;max-height:92svh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sheet form{animation:none}}
+@media(min-width:700px){.sheet{align-items:center}.sheet form{border-radius:28px}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 0}
+.shead{display:flex;justify-content:space-between;align-items:center}
+.shead h2{margin:0}
+.x{width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);font-size:20px;font-weight:800;line-height:1}
+.tt{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:16px}
+.tt button{height:40px;border:0;background:none;border-radius:12px;font-weight:800;color:var(--mut)}
+.tt button[aria-pressed=true].eg{background:var(--red);color:#fff}
+.tt button[aria-pressed=true].in{background:var(--grn);color:#fff}
+label{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--mut)}
+.lbl{font-size:13px;font-weight:700;color:var(--mut)}
+input,select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:14px;height:48px;padding:0 14px;width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center}
+input:focus,select:focus{outline:none;border-color:var(--a1);background:var(--card)}
+.monto{font-size:32px;font-weight:900;height:62px;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cp{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.cp button{height:36px;padding:0 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;font-weight:800;color:var(--mut)}
+.cp button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cp button[data-e$=pend][aria-pressed=true]{background:var(--amb);border-color:var(--amb);color:#fff}
+.bk{margin-top:8px;padding-left:10px;border-left:3px solid var(--a1)}
+.bk button[aria-pressed=true]{background:var(--a1);border-color:var(--a1);color:#fff}
+.att{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab{display:flex;gap:8px;align-items:center;justify-content:center;height:46px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--a1) 55%,transparent);background:color-mix(in srgb,var(--a1) 7%,var(--card));color:var(--a1);font-size:13.5px;font-weight:800;cursor:pointer;text-align:center;line-height:1.1;padding:0 8px}
+.ab svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.thumb{display:flex;gap:12px;align-items:center}
+.thumb img{width:64px;height:64px;object-fit:cover;border-radius:14px}
+.lnk{border:0;background:none;color:var(--mut);font-weight:700;text-decoration:underline;padding:6px 0;font-size:14px}
+.ask{font-size:15px;font-weight:900;margin:4px 0 -4px;text-align:center}
+.go{height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#6a4cff,#9b7bff);color:#fff;font-weight:900;font-size:16px;box-shadow:0 8px 18px rgba(106,76,255,.28)}
+.go.caja{background:linear-gradient(135deg,#ff5a3c,#ff9a5c);box-shadow:0 8px 18px rgba(255,90,60,.28)}
+.go:disabled{opacity:.5}
+.go:not(:disabled):active,.cb:active{transform:scale(.96)}
+.viewer{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:flex;flex-direction:column}
+.viewer .vt{display:flex;justify-content:flex-end;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.viewer .vb{flex:1;overflow:auto;display:grid;place-items:center;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.viewer img,.viewer iframe{max-width:100%;max-height:100%;background:#fff;border:0;border-radius:8px}
+.viewer iframe{width:100%;height:100%}
+@media(max-width:380px){.spend{grid-template-columns:1fr;justify-items:center}.legend{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hi"><small id="hoyLbl"></small><h1>Mis cuentas</h1></div>
+    <div class="mes"><button class="ib" id="prev" aria-label="Mes anterior">‹</button><b id="mesLbl"></b><button class="ib" id="next" aria-label="Mes siguiente">›</button></div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-c="personal">Personal</button>
+    <button role="tab" aria-selected="false" data-c="caja">Caja chica de obra</button>
+  </div>
+
+  <div class="hero">
+    <p class="lbl"><span id="saldoLbl">Saldo</span> · <span id="kN">0</span> movimientos</p>
+    <div class="saldo" id="saldo">S/ 0.00</div>
+    <div class="kpis">
+      <div><span class="ar" style="color:#14a37f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span><span id="kInLbl">Ingresos</span><strong id="kIn">S/ 0.00</strong></span></div>
+      <div><span class="ar" style="color:#f0435b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span>Gastos<strong id="kEg">S/ 0.00</strong></span></div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>¿En qué se fue el dinero?</h2>
+    <div class="spend" id="spend"><div class="donut" id="donut"></div><div class="legend" id="bars"></div></div>
+  </section>
+
+  <section class="card pendbox" id="pendBox" hidden><h2 id="pendTitle">Comprobantes pendientes</h2><div id="pendList"></div></section>
+
+  <section class="card">
+    <div class="listhead"><h2>Movimientos</h2><button class="sm" id="xls" hidden>Descargar Excel</button></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="card">
+    <h2>Respaldo de tus datos</h2>
+    <div class="bk2"><button class="sm" id="bkOut">Guardar respaldo</button><label class="sm" style="display:grid;place-items:center;color:var(--ink);font-size:14px;font-weight:800;height:44px">Cargar respaldo<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
+    <p class="tiny" id="bkInfo">Tus movimientos y comprobantes se guardan solo en este teléfono. Guarda un respaldo de vez en cuando (por ejemplo, en Archivos › iCloud Drive).</p>
+  </section>
+  <p class="hint">Escribe el gasto abajo o toma foto o sube el PDF del comprobante. Para dictar, usa el micrófono del teclado. Funciona sin internet.</p>
+</div>
+
+<div class="dock">
+  <div class="bar">
+    <label class="cb" aria-label="Tomar foto del comprobante"><input type="file" accept="image/*" capture="environment" id="cam" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
+    <label class="cb" aria-label="Subir foto o PDF"><input type="file" accept="image/*,application/pdf,.pdf" id="gal" hidden><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5-9 9"/></svg></label>
+    <input id="frase" placeholder="Ej. 25 soles almuerzo yape" aria-label="Escribe el movimiento" autocomplete="off" enterkeyhint="go">
+    <button type="button" class="cb pri" id="fill" hidden aria-label="Completar"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button type="button" class="cb pri" id="plus" aria-label="Nuevo movimiento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+</div>
+
+<p class="msg" id="msg" role="status"></p>
+<button class="ready" id="ready" hidden></button>
+
+<div class="viewer" id="viewer" hidden><div class="vt"><button class="x" id="vClose" aria-label="Cerrar">×</button></div><div class="vb" id="vBody"></div></div>
+
+<div class="sheet" id="sheet" hidden>
+  <form id="f" autocomplete="off">
+    <div class="grab"></div>
+    <div class="shead"><h2 id="sheetTitle">Nuevo movimiento</h2><button type="button" class="x" id="closeS" aria-label="Cerrar">×</button></div>
+    <div class="tt"><button type="button" class="eg" id="bEg" aria-pressed="true">Gasto</button><button type="button" class="in" id="bIn" aria-pressed="false">Ingreso</button></div>
+    <input class="monto" id="monto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="S/ 0.00" required aria-label="Monto en soles">
+    <label>Detalle<input id="detalle" placeholder="Ej. 2 bolsas de cemento" maxlength="120"></label>
+    <label>Lugar de compra<input id="lugar" placeholder="Ej. Plaza Vea, Sodimac" maxlength="80"></label>
+    <div class="two">
+      <label>Categoría<select id="cat"></select></label>
+      <label>Fecha<input id="fecha" type="date" required></label>
+    </div>
+    <div><span class="lbl">Método de pago</span><div class="cp" id="pg"><button type="button" data-p="efectivo">Efectivo</button><button type="button" data-p="yape">Yape</button><button type="button" data-p="plin">Plin</button><button type="button" data-p="tarjeta">Tarjeta</button></div><div class="cp bk" id="bk" hidden><button type="button" data-b="Interbank">Interbank</button><button type="button" data-b="BBVA">BBVA</button><button type="button" data-b="BCP">BCP</button></div></div>
+    <div><span class="lbl">Comprobante</span><div class="cp" id="cp"><button type="button" data-e="factura">Factura</button><button type="button" data-e="boleta">Boleta</button><button type="button" data-e="factura_pend">Factura pendiente</button><button type="button" data-e="boleta_pend">Boleta pendiente</button><button type="button" data-e="ninguno">Sin comprobante</button></div></div>
+    <label>N° de factura o boleta<input id="comp" placeholder="Ej. F001-00012345" maxlength="60"></label>
+    <div class="att"><label class="ab"><input type="file" accept="image/*" capture="environment" id="cam2" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto de la factura</label><label class="ab"><input type="file" accept="image/*,application/pdf,.pdf" id="doc2" hidden><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Subir foto o PDF</label></div>
+    <div class="thumb" id="thumb" hidden><img id="thumbImg" alt="Comprobante adjunto"><button type="button" class="lnk" id="thumbPdf" hidden>Ver PDF</button><button type="button" class="lnk" id="rmFoto">Quitar archivo</button></div>
+    <p class="ask">¿Es personal o de la empresa?</p>
+    <div class="two"><button type="submit" class="go" id="go" data-c="personal" disabled>Personal</button><button type="submit" class="go caja" id="go2" data-c="caja" disabled>Caja chica</button></div>
+    <button type="button" class="lnk" id="cancel" hidden>Cancelar edición</button>
+  </form>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

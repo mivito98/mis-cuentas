@@ -1,0 +1,16 @@
+{
+  "name": "Mis cuentas",
+  "short_name": "Mis cuentas",
+  "description": "Ingresos y gastos personales y de caja chica de obra, sin internet.",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e3f1e8",
+  "theme_color": "#6a4cff",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
